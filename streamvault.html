@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StreamVault</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #0a0a12;
+    --surface:  #111120;
+    --card:     #161628;
+    --border:   #252540;
+    --red:      #e5091a;
+    --violet:   #7c3aed;
+    --violet2:  #a855f7;
+    --text:     #f0f0f5;
+    --muted:    #8888aa;
+    --radius:   12px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2rem;
+    height: 64px;
+    background: rgba(10,10,18,.88);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .logo {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    background: linear-gradient(135deg, var(--red), var(--violet2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    user-select: none;
+  }
+  .nav-right { display: flex; gap: .75rem; align-items: center; }
+  .nav-search {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: .4rem .9rem;
+    color: var(--text);
+    font-size: .85rem;
+    width: 200px;
+    outline: none;
+    transition: border .2s;
+  }
+  .nav-search:focus { border-color: var(--violet); }
+  .btn {
+    padding: .45rem 1.1rem;
+    border-radius: 8px;
+    font-size: .85rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+  }
+  .btn-admin {
+    background: linear-gradient(135deg, var(--violet), var(--violet2));
+    color: #fff;
+  }
+  .btn-admin:hover { opacity: .88; transform: translateY(-1px); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    height: 440px;
+    display: flex; align-items: flex-end;
+    padding: 2.5rem 2.5rem;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #0a0a12 0%, #1a0a2e 40%, #0d0520 100%);
+  }
+  .hero-bg::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(124,58,237,.25) 0%, transparent 70%);
+    animation: pulse 6s ease-in-out infinite alternate;
+  }
+  @keyframes pulse { from { opacity: .6; } to { opacity: 1; } }
+  .hero-content { position: relative; max-width: 560px; }
+  .hero-tag {
+    display: inline-block;
+    background: var(--red);
+    color: #fff; font-size: .7rem; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: .25rem .7rem; border-radius: 4px; margin-bottom: .8rem;
+  }
+  .hero h1 {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 4.5rem);
+    line-height: 1;
+    letter-spacing: 1px;
+    margin-bottom: .7rem;
+  }
+  .hero p { color: var(--muted); font-size: .95rem; line-height: 1.6; margin-bottom: 1.4rem; }
+  .hero-actions { display: flex; gap: .75rem; }
+  .btn-play {
+    background: var(--red);
+    color: #fff; padding: .6rem 1.6rem;
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .btn-play:hover { background: #c50715; }
+  .btn-ghost {
+    background: rgba(255,255,255,.08);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,.14); }
+
+  /* ── SECTIONS ── */
+  .section { padding: 2rem 2.5rem; }
+  .section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 1.2rem;
+  }
+  .section-title {
+    font-size: 1.1rem; font-weight: 700;
+    display: flex; align-items: center; gap: .6rem;
+  }
+  .section-title::before {
+    content: '';
+    display: inline-block; width: 4px; height: 18px;
+    background: linear-gradient(to bottom, var(--red), var(--violet));
+    border-radius: 4px;
+  }
+  .section-count {
+    font-size: .75rem; color: var(--muted); font-weight: 400;
+  }
+  .see-all { font-size: .78rem; color: var(--violet2); cursor: pointer; }
+
+  /* ── GRID ── */
+  .content-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 1.1rem;
+  }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform .25s, box-shadow .25s, border-color .25s;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 16px 40px rgba(0,0,0,.6), 0 0 0 1px rgba(124,58,237,.35);
+    border-color: rgba(124,58,237,.5);
+  }
+  .card-thumb {
+    width: 100%; aspect-ratio: 16/9;
+    background: var(--surface);
+    position: relative; overflow: hidden;
+  }
+  .card-thumb img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .4s;
+  }
+  .card:hover .card-thumb img { transform: scale(1.07); }
+  .card-thumb-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2.5rem;
+    background: linear-gradient(135deg, #1a1a2e, #0d0520);
+  }
+  .card-play-overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.5);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity .25s;
+  }
+  .card:hover .card-play-overlay { opacity: 1; }
+  .play-icon {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,.9);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .play-icon svg { margin-left: 3px; }
+  .card-badge {
+    position: absolute; top: 6px; right: 6px;
+    background: var(--red);
+    color: #fff; font-size: .62rem; font-weight: 700;
+    padding: .2rem .45rem; border-radius: 4px; text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+  .card-body { padding: .85rem; }
+  .card-title {
+    font-size: .88rem; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    margin-bottom: .3rem;
+  }
+  .card-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: .73rem; color: var(--muted);
+  }
+  .card-type {
+    background: rgba(124,58,237,.18);
+    color: var(--violet2);
+    padding: .15rem .5rem; border-radius: 4px;
+    font-size: .65rem; font-weight: 600;
+  }
+
+  /* ── EMBED PLAYER MODAL ── */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,.85);
+    backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%; max-width: 860px;
+    overflow: hidden;
+    animation: slideUp .3s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(30px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1rem 1.4rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title { font-weight: 700; font-size: 1rem; }
+  .modal-close {
+    background: none; border: none; color: var(--muted);
+    font-size: 1.4rem; cursor: pointer; padding: .2rem .5rem;
+    border-radius: 6px; transition: background .2s;
+  }
+  .modal-close:hover { background: rgba(255,255,255,.08); color: var(--text); }
+  .modal-body { padding: 1.4rem; }
+  .embed-container {
+    position: relative; width: 100%; padding-top: 56.25%;
+    background: #000; border-radius: 10px; overflow: hidden;
+    margin-bottom: 1rem;
+  }
+  .embed-container iframe {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    border: none;
+  }
+  .embed-placeholder {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    color: var(--muted); gap: .5rem;
+  }
+  .modal-info { display: grid; grid-template-columns: 1fr auto; gap: .5rem; align-items: start; }
+  .modal-info h2 { font-size: 1.2rem; font-weight: 700; }
+  .modal-info p { font-size: .85rem; color: var(--muted); margin-top: .3rem; line-height: 1.5; }
+
+  /* ── ADMIN PANEL ── */
+  .admin-backdrop {
+    position: fixed; inset: 0; z-index: 300;
+    background: rgba(0,0,0,.7);
+    backdrop-filter: blur(4px);
+    display: none; justify-content: flex-end;
+  }
+  .admin-backdrop.open { display: flex; }
+  .admin-panel {
+    width: 100%; max-width: 620px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    height: 100%; overflow-y: auto;
+    animation: slideRight .3s ease;
+    display: flex; flex-direction: column;
+  }
+  @keyframes slideRight { from { transform: translateX(50px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .admin-header {
+    padding: 1.4rem 1.6rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(124,58,237,.06);
+    position: sticky; top: 0; z-index: 1;
+  }
+  .admin-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 1.5rem; letter-spacing: 1.5px;
+    background: linear-gradient(135deg, var(--violet), var(--violet2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .admin-body { padding: 1.6rem; flex: 1; }
+  .admin-tabs {
+    display: flex; gap: .5rem; margin-bottom: 1.6rem;
+    border-bottom: 1px solid var(--border); padding-bottom: 1rem;
+  }
+  .tab-btn {
+    background: none; border: none; color: var(--muted);
+    font-size: .85rem; font-weight: 600; cursor: pointer;
+    padding: .4rem .9rem; border-radius: 7px; transition: all .2s;
+  }
+  .tab-btn.active {
+    background: rgba(124,58,237,.18);
+    color: var(--violet2);
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ── FORM ── */
+  .form-group { margin-bottom: 1.1rem; }
+  .form-label {
+    display: block; font-size: .78rem; font-weight: 600;
+    color: var(--muted); margin-bottom: .4rem; text-transform: uppercase; letter-spacing: .5px;
+  }
+  .form-input, .form-select, .form-textarea {
+    width: 100%; background: var(--card);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: .65rem .9rem; color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: .88rem;
+    outline: none; transition: border .2s;
+  }
+  .form-input:focus, .form-select:focus, .form-textarea:focus {
+    border-color: var(--violet);
+  }
+  .form-select { cursor: pointer; }
+  .form-textarea { resize: vertical; min-height: 90px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; }
+  .form-hint { font-size: .72rem; color: var(--muted); margin-top: .3rem; }
+  .form-divider {
+    border: none; border-top: 1px solid var(--border);
+    margin: 1.4rem 0;
+  }
+  .form-section-title {
+    font-size: .8rem; font-weight: 700; color: var(--violet2);
+    text-transform: uppercase; letter-spacing: 1px;
+    margin-bottom: .9rem;
+  }
+
+  .btn-submit {
+    width: 100%;
+    background: linear-gradient(135deg, var(--violet), var(--violet2));
+    color: #fff; padding: .75rem;
+    font-size: .95rem; font-weight: 700;
+    border-radius: 10px; margin-top: .5rem;
+    box-shadow: 0 4px 20px rgba(124,58,237,.35);
+  }
+  .btn-submit:hover { opacity: .9; transform: translateY(-1px); }
+
+  /* ── CONTENT LIST (admin) ── */
+  .admin-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: .9rem 1rem;
+    margin-bottom: .7rem;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 1rem;
+  }
+  .admin-item-info { flex: 1; min-width: 0; }
+  .admin-item-title {
+    font-weight: 600; font-size: .88rem;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .admin-item-meta { font-size: .72rem; color: var(--muted); margin-top: .2rem; }
+  .admin-item-actions { display: flex; gap: .5rem; flex-shrink: 0; }
+  .btn-icon {
+    background: none; border: 1px solid var(--border);
+    border-radius: 7px; padding: .35rem .55rem;
+    cursor: pointer; color: var(--muted); font-size: .8rem;
+    transition: all .2s;
+  }
+  .btn-icon:hover { background: rgba(255,255,255,.06); color: var(--text); }
+  .btn-icon.del:hover { border-color: var(--red); color: var(--red); background: rgba(229,9,26,.08); }
+
+  /* ── TOAST ── */
+  .toast-container {
+    position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 500;
+    display: flex; flex-direction: column; gap: .5rem;
+  }
+  .toast {
+    background: var(--card); border: 1px solid var(--border);
+    border-left: 4px solid var(--violet);
+    border-radius: 10px; padding: .75rem 1.1rem;
+    font-size: .85rem; font-weight: 500;
+    box-shadow: 0 8px 30px rgba(0,0,0,.5);
+    animation: fadeInToast .3s ease;
+    min-width: 220px;
+  }
+  .toast.success { border-left-color: #22c55e; }
+  .toast.error   { border-left-color: var(--red); }
+  @keyframes fadeInToast { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* ── EMPTY STATE ── */
+  .empty-state {
+    text-align: center; padding: 3rem 1rem; color: var(--muted);
+  }
+  .empty-state .empty-icon { font-size: 3rem; margin-bottom: .7rem; }
+  .empty-state p { font-size: .88rem; }
+
+  /* ── STATS BAR (admin) ── */
+  .stats-bar {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: .8rem; margin-bottom: 1.4rem;
+  }
+  .stat-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: .9rem 1rem; text-align: center;
+  }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 1.8rem; color: var(--violet2); }
+  .stat-label { font-size: .7rem; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: 1.5rem;
+  }
+  .filter-chip {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 20px; padding: .3rem .85rem;
+    font-size: .78rem; font-weight: 500; cursor: pointer;
+    transition: all .2s;
+  }
+  .filter-chip:hover, .filter-chip.active {
+    background: rgba(124,58,237,.18);
+    border-color: rgba(124,58,237,.5);
+    color: var(--violet2);
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo">StreamVault</div>
+  <div class="nav-right">
+    <input class="nav-search" type="text" placeholder="🔍  Buscar contenido…" id="searchInput">
+    <button class="btn btn-admin" onclick="openAdmin()">⚙ Panel Admin</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="heroSection">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <span class="hero-tag">✦ Destacado</span>
+    <h1 id="heroTitle">Bienvenido a StreamVault</h1>
+    <p id="heroDesc">Tu plataforma de streaming personal. Agrega películas, series, documentales o cualquier contenido con código de inserción o URL directa.</p>
+    <div class="hero-actions">
+      <button class="btn btn-play" onclick="scrollToContent()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="white"><polygon points="5,3 19,12 5,21"/></svg>
+        Ver contenido
+      </button>
+      <button class="btn btn-ghost" onclick="openAdmin()">Agregar nuevo</button>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER BAR -->
+<div class="section" style="padding-bottom:0">
+  <div class="filter-bar" id="filterBar">
+    <span class="filter-chip active" data-filter="all">Todo</span>
+    <span class="filter-chip" data-filter="pelicula">Películas</span>
+    <span class="filter-chip" data-filter="serie">Series</span>
+    <span class="filter-chip" data-filter="documental">Documentales</span>
+    <span class="filter-chip" data-filter="anime">Anime</span>
+    <span class="filter-chip" data-filter="otro">Otro</span>
+  </div>
+</div>
+
+<!-- CONTENT GRID -->
+<section class="section" id="contentSection">
+  <div class="section-header">
+    <div class="section-title">Catálogo <span class="section-count" id="countLabel"></span></div>
+  </div>
+  <div class="content-grid" id="contentGrid"></div>
+</section>
+
+<!-- PLAYER MODAL -->
+<div class="modal-backdrop" id="playerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="playerTitle">Reproduciendo…</span>
+      <button class="modal-close" onclick="closePlayer()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="embed-container" id="embedContainer">
+        <div class="embed-placeholder" id="embedPlaceholder">
+          <span style="font-size:2rem">🎬</span>
+          <span>Sin fuente de video</span>
+        </div>
+      </div>
+      <div class="modal-info">
+        <div>
+          <h2 id="playerFullTitle"></h2>
+          <p id="playerDesc"></p>
+        </div>
+        <span class="card-type" id="playerType"></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="admin-backdrop" id="adminBackdrop" onclick="handleAdminBackdrop(event)">
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-header">
+      <span class="admin-title">Panel de Administración</span>
+      <button class="modal-close" onclick="closeAdmin()">✕</button>
+    </div>
+    <div class="admin-body">
+
+      <!-- STATS -->
+      <div class="stats-bar" id="statsBar"></div>
+
+      <!-- TABS -->
+      <div class="admin-tabs">
+        <button class="tab-btn active" onclick="switchTab('add',this)">➕ Agregar</button>
+        <button class="tab-btn" onclick="switchTab('list',this)">📋 Contenido</button>
+        <button class="tab-btn" onclick="switchTab('settings',this)">🎛 Ajustes</button>
+      </div>
+
+      <!-- TAB: AGREGAR -->
+      <div class="tab-pane active" id="tab-add">
+        <div class="form-section-title">Información básica</div>
+
+        <div class="form-group">
+          <label class="form-label">Título *</label>
+          <input class="form-input" id="f-title" type="text" placeholder="Ej: Dune: Parte Dos">
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tipo *</label>
+            <select class="form-select" id="f-type">
+              <option value="pelicula">🎬 Película</option>
+              <option value="serie">📺 Serie</option>
+              <option value="documental">🎥 Documental</option>
+              <option value="anime">⛩ Anime</option>
+              <option value="otro">🎭 Otro</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Año</label>
+            <input class="form-input" id="f-year" type="number" placeholder="2024" min="1900" max="2099">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Descripción</label>
+          <textarea class="form-textarea" id="f-desc" placeholder="Sinopsis o descripción breve del contenido…"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Imagen de portada (URL)</label>
+          <input class="form-input" id="f-img" type="url" placeholder="https://imagen.com/portada.jpg">
+          <p class="form-hint">URL directa de la imagen (JPG, PNG, WebP). Dejar vacío para usar emoji por tipo.</p>
+        </div>
+
+        <hr class="form-divider">
+        <div class="form-section-title">Fuente del video</div>
+
+        <div class="form-group">
+          <label class="form-label">Código de inserción (embed HTML)</label>
+          <textarea class="form-textarea" id="f-embed" placeholder='&lt;iframe src="https://..." allowfullscreen&gt;&lt;/iframe&gt;
+O pega el código embed de YouTube, Vimeo, Drive, etc.'></textarea>
+          <p class="form-hint">Pega el código &lt;iframe&gt; directamente. Tiene prioridad sobre la URL.</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">— o URL directa del video —</label>
+          <input class="form-input" id="f-url" type="url" placeholder="https://www.youtube.com/embed/... o URL mp4">
+          <p class="form-hint">URL de YouTube embed, Vimeo embed, mp4 directo, Drive, etc.</p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Badge / Etiqueta</label>
+          <input class="form-input" id="f-badge" type="text" placeholder="Ej: NUEVO, HD, 4K, ESTRENO">
+        </div>
+
+        <button class="btn btn-submit" onclick="addContent()">Guardar contenido</button>
+      </div>
+
+      <!-- TAB: LISTA -->
+      <div class="tab-pane" id="tab-list">
+        <div id="adminList"></div>
+      </div>
+
+      <!-- TAB: AJUSTES -->
+      <div class="tab-pane" id="tab-settings">
+        <div class="form-section-title">Hero principal</div>
+        <div class="form-group">
+          <label class="form-label">Título del Hero</label>
+          <input class="form-input" id="s-heroTitle" type="text" placeholder="Bienvenido a StreamVault">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descripción del Hero</label>
+          <textarea class="form-textarea" id="s-heroDesc" placeholder="Descripción principal de la plataforma…"></textarea>
+        </div>
+        <hr class="form-divider">
+        <div class="form-section-title">Datos de la plataforma</div>
+        <div class="form-group">
+          <label class="form-label">Nombre de la plataforma</label>
+          <input class="form-input" id="s-siteName" type="text" placeholder="StreamVault">
+        </div>
+        <button class="btn btn-submit" onclick="saveSettings()">Guardar ajustes</button>
+        <hr class="form-divider">
+        <div class="form-section-title" style="color:var(--red)">Zona peligrosa</div>
+        <button class="btn" style="background:rgba(229,9,26,.12);color:var(--red);border:1px solid rgba(229,9,26,.3);width:100%;padding:.7rem" onclick="clearAll()">Eliminar todo el contenido</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ── DATA STORE ──
+const STORE_KEY = 'sv_content_v2';
+const SETTINGS_KEY = 'sv_settings_v1';
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+  catch { return []; }
+}
+function save(data) { localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+
+function loadSettings() {
+  try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveSettingsData(obj) { localStorage.setItem(SETTINGS_KEY, JSON.stringify(obj)); }
+
+// ── CURRENT FILTER ──
+let currentFilter = 'all';
+
+// ── TYPE ICONS ──
+const typeIcons = { pelicula:'🎬', serie:'📺', documental:'🎥', anime:'⛩', otro:'🎭' };
+const typeLabels = { pelicula:'Película', serie:'Serie', documental:'Documental', anime:'Anime', otro:'Otro' };
+
+// ── RENDER GRID ──
+function renderGrid(filter = currentFilter, query = '') {
+  const grid = document.getElementById('contentGrid');
+  let items = load();
+
+  if (filter !== 'all') items = items.filter(i => i.type === filter);
+  if (query.trim()) {
+    const q = query.toLowerCase();
+    items = items.filter(i => i.title.toLowerCase().includes(q) || (i.desc || '').toLowerCase().includes(q));
+  }
+
+  document.getElementById('countLabel').textContent = `(${items.length})`;
+
+  if (!items.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">📭</div>
+      <p>${load().length ? 'Sin resultados para esta búsqueda.' : 'Aún no hay contenido. ¡Abre el panel de admin para agregar!'}</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = items.map(item => `
+    <div class="card" onclick="openPlayer('${item.id}')">
+      <div class="card-thumb">
+        ${item.img
+          ? `<img src="${escHtml(item.img)}" alt="${escHtml(item.title)}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`
+          : ''}
+        <div class="card-thumb-placeholder" style="${item.img ? 'display:none' : ''}">${typeIcons[item.type] || '🎭'}</div>
+        <div class="card-play-overlay">
+          <div class="play-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#111120"><polygon points="5,3 19,12 5,21"/></svg>
+          </div>
+        </div>
+        ${item.badge ? `<span class="card-badge">${escHtml(item.badge)}</span>` : ''}
+      </div>
+      <div class="card-body">
+        <div class="card-title" title="${escHtml(item.title)}">${escHtml(item.title)}</div>
+        <div class="card-meta">
+          <span>${item.year || '—'}</span>
+          <span class="card-type">${typeLabels[item.type] || item.type}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── PLAYER ──
+function openPlayer(id) {
+  const item = load().find(i => i.id === id);
+  if (!item) return;
+
+  document.getElementById('playerTitle').textContent = item.title;
+  document.getElementById('playerFullTitle').textContent = item.title;
+  document.getElementById('playerDesc').textContent = item.desc || 'Sin descripción.';
+  document.getElementById('playerType').textContent = typeLabels[item.type] || item.type;
+
+  const container = document.getElementById('embedContainer');
+  const placeholder = document.getElementById('embedPlaceholder');
+
+  // clear previous
+  container.querySelectorAll('iframe,video').forEach(el => el.remove());
+
+  if (item.embed) {
+    // raw HTML embed
+    const wrap = document.createElement('div');
+    wrap.innerHTML = item.embed;
+    const iframeEl = wrap.querySelector('iframe');
+    if (iframeEl) {
+      iframeEl.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none';
+      iframeEl.setAttribute('allowfullscreen', '');
+      container.appendChild(iframeEl);
+      placeholder.style.display = 'none';
+    } else {
+      placeholder.style.display = 'flex';
+    }
+  } else if (item.url) {
+    if (/\.(mp4|webm|ogg)(\?|$)/i.test(item.url)) {
+      const vid = document.createElement('video');
+      vid.src = item.url; vid.controls = true;
+      vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;background:#000';
+      container.appendChild(vid);
+      placeholder.style.display = 'none';
+    } else {
+      const iframe = document.createElement('iframe');
+      iframe.src = item.url;
+      iframe.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;border:none';
+      iframe.setAttribute('allowfullscreen', '');
+      iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture');
+      container.appendChild(iframe);
+      placeholder.style.display = 'none';
+    }
+  } else {
+    placeholder.style.display = 'flex';
+  }
+
+  document.getElementById('playerModal').classList.add('open');
+}
+
+function closePlayer() {
+  document.getElementById('playerModal').classList.remove('open');
+  // stop media
+  document.querySelectorAll('#embedContainer iframe, #embedContainer video').forEach(el => {
+    if (el.tagName === 'IFRAME') { const s = el.src; el.src = ''; el.src = s; }
+    else { el.pause(); }
+  });
+}
+
+// click outside modal closes it
+document.getElementById('playerModal').addEventListener('click', function(e) {
+  if (e.target === this) closePlayer();
+});
+
+// ── ADD CONTENT ──
+function addContent() {
+  const title = document.getElementById('f-title').value.trim();
+  const type  = document.getElementById('f-type').value;
+  const year  = document.getElementById('f-year').value.trim();
+  const desc  = document.getElementById('f-desc').value.trim();
+  const img   = document.getElementById('f-img').value.trim();
+  const embed = document.getElementById('f-embed').value.trim();
+  const url   = document.getElementById('f-url').value.trim();
+  const badge = document.getElementById('f-badge').value.trim();
+
+  if (!title) { toast('Escribe un título para el contenido.', 'error'); return; }
+
+  const item = {
+    id: 'sv_' + Date.now(),
+    title, type, year, desc, img, embed, url, badge,
+    createdAt: new Date().toISOString()
+  };
+
+  const data = load();
+  data.unshift(item);
+  save(data);
+
+  // clear form
+  ['f-title','f-year','f-desc','f-img','f-embed','f-url','f-badge'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+
+  renderGrid(); renderAdminList(); renderStats();
+  toast(`"${title}" agregado correctamente.`, 'success');
+}
+
+// ── ADMIN LIST ──
+function renderAdminList() {
+  const list = document.getElementById('adminList');
+  const data = load();
+  if (!data.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>No hay contenido aún.</p></div>`;
+    return;
+  }
+  list.innerHTML = data.map(item => `
+    <div class="admin-item">
+      <div class="admin-item-info">
+        <div class="admin-item-title">${escHtml(item.title)}</div>
+        <div class="admin-item-meta">${typeLabels[item.type] || item.type} · ${item.year || 'Sin año'} · ${item.embed ? 'Embed' : item.url ? 'URL' : 'Sin video'}</div>
+      </div>
+      <div class="admin-item-actions">
+        <button class="btn-icon" onclick="editItem('${item.id}')" title="Editar">✏️</button>
+        <button class="btn-icon del" onclick="deleteItem('${item.id}')" title="Eliminar">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function deleteItem(id) {
+  if (!confirm('¿Eliminar este contenido?')) return;
+  const data = load().filter(i => i.id !== id);
+  save(data);
+  renderGrid(); renderAdminList(); renderStats();
+  toast('Contenido eliminado.', 'success');
+}
+
+function editItem(id) {
+  const item = load().find(i => i.id === id);
+  if (!item) return;
+  // fill form
+  document.getElementById('f-title').value  = item.title || '';
+  document.getElementById('f-type').value   = item.type  || 'pelicula';
+  document.getElementById('f-year').value   = item.year  || '';
+  document.getElementById('f-desc').value   = item.desc  || '';
+  document.getElementById('f-img').value    = item.img   || '';
+  document.getElementById('f-embed').value  = item.embed || '';
+  document.getElementById('f-url').value    = item.url   || '';
+  document.getElementById('f-badge').value  = item.badge || '';
+
+  // switch to add tab and change button to update
+  switchTab('add', document.querySelectorAll('.tab-btn')[0]);
+  const btn = document.querySelector('#tab-add .btn-submit');
+  btn.textContent = 'Actualizar contenido';
+  btn.onclick = function() { updateItem(id); };
+
+  toast('Editando: ' + item.title);
+}
+
+function updateItem(id) {
+  const data = load();
+  const idx  = data.findIndex(i => i.id === id);
+  if (idx < 0) return;
+  data[idx] = {
+    ...data[idx],
+    title: document.getElementById('f-title').value.trim(),
+    type:  document.getElementById('f-type').value,
+    year:  document.getElementById('f-year').value.trim(),
+    desc:  document.getElementById('f-desc').value.trim(),
+    img:   document.getElementById('f-img').value.trim(),
+    embed: document.getElementById('f-embed').value.trim(),
+    url:   document.getElementById('f-url').value.trim(),
+    badge: document.getElementById('f-badge').value.trim(),
+  };
+  save(data);
+  ['f-title','f-year','f-desc','f-img','f-embed','f-url','f-badge'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  const btn = document.querySelector('#tab-add .btn-submit');
+  btn.textContent = 'Guardar contenido';
+  btn.onclick = addContent;
+  renderGrid(); renderAdminList(); renderStats();
+  toast('Contenido actualizado.', 'success');
+}
+
+// ── STATS ──
+function renderStats() {
+  const data = load();
+  const movies = data.filter(i => i.type === 'pelicula').length;
+  const series = data.filter(i => i.type === 'serie').length;
+  const other  = data.length - movies - series;
+  document.getElementById('statsBar').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${data.length}</div><div class="stat-label">Total</div></div>
+    <div class="stat-card"><div class="stat-num">${movies}</div><div class="stat-label">Películas</div></div>
+    <div class="stat-card"><div class="stat-num">${series + other}</div><div class="stat-label">Series / Más</div></div>
+  `;
+}
+
+// ── SETTINGS ──
+function loadSettingsForm() {
+  const s = loadSettings();
+  document.getElementById('s-heroTitle').value  = s.heroTitle  || '';
+  document.getElementById('s-heroDesc').value   = s.heroDesc   || '';
+  document.getElementById('s-siteName').value   = s.siteName   || '';
+}
+function saveSettings() {
+  const s = {
+    heroTitle:  document.getElementById('s-heroTitle').value.trim(),
+    heroDesc:   document.getElementById('s-heroDesc').value.trim(),
+    siteName:   document.getElementById('s-siteName').value.trim(),
+  };
+  saveSettingsData(s);
+  applySettings();
+  toast('Ajustes guardados.', 'success');
+}
+function applySettings() {
+  const s = loadSettings();
+  if (s.heroTitle) document.getElementById('heroTitle').textContent = s.heroTitle;
+  if (s.heroDesc)  document.getElementById('heroDesc').textContent  = s.heroDesc;
+  if (s.siteName)  { document.querySelector('.logo').textContent = s.siteName; document.title = s.siteName; }
+}
+
+function clearAll() {
+  if (!confirm('¿Eliminar TODO el contenido? Esta acción no se puede deshacer.')) return;
+  localStorage.removeItem(STORE_KEY);
+  renderGrid(); renderAdminList(); renderStats();
+  toast('Todo el contenido fue eliminado.', 'error');
+}
+
+// ── ADMIN PANEL OPEN/CLOSE ──
+function openAdmin() {
+  document.getElementById('adminBackdrop').classList.add('open');
+  renderAdminList(); renderStats(); loadSettingsForm();
+}
+function closeAdmin() {
+  document.getElementById('adminBackdrop').classList.remove('open');
+}
+function handleAdminBackdrop(e) {
+  if (e.target === document.getElementById('adminBackdrop')) closeAdmin();
+}
+
+// ── TABS ──
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+  if (name === 'add') {
+    const btn2 = document.querySelector('#tab-add .btn-submit');
+    btn2.textContent = 'Guardar contenido';
+    btn2.onclick = addContent;
+  }
+  if (name === 'list') renderAdminList();
+}
+
+// ── FILTER ──
+document.getElementById('filterBar').addEventListener('click', e => {
+  const chip = e.target.closest('.filter-chip');
+  if (!chip) return;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  currentFilter = chip.dataset.filter;
+  renderGrid(currentFilter, document.getElementById('searchInput').value);
+});
+
+// ── SEARCH ──
+document.getElementById('searchInput').addEventListener('input', e => {
+  renderGrid(currentFilter, e.target.value);
+});
+
+// ── SCROLL TO CONTENT ──
+function scrollToContent() {
+  document.getElementById('contentSection').scrollIntoView({ behavior: 'smooth' });
+}
+
+// ── TOAST ──
+function toast(msg, type = 'info') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(20px)'; t.style.transition = '.3s'; }, 2800);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// ── UTILS ──
+function escHtml(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── SEED DATA (first visit) ──
+function seedIfEmpty() {
+  if (load().length > 0) return;
+  const demo = [
+    {
+      id: 'sv_demo1', title: 'Big Buck Bunny', type: 'pelicula', year: '2008',
+      desc: 'Cortometraje animado de Blender Foundation, disponible libremente.',
+      img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/Big_buck_bunny_poster_big.jpg/800px-Big_buck_bunny_poster_big.jpg',
+      embed: '', url: 'https://www.youtube.com/embed/aqz-KE-bpKQ',
+      badge: 'DEMO', createdAt: new Date().toISOString()
+    },
+    {
+      id: 'sv_demo2', title: 'Elephants Dream', type: 'documental', year: '2006',
+      desc: 'Primera película open source de Blender. Una aventura surrealista.',
+      img: 'https://upload.wikimedia.org/wikipedia/commons/thumb/7/7e/Elephants_Dream_s7_both.jpg/800px-Elephants_Dream_s7_both.jpg',
+      embed: '', url: 'https://www.youtube.com/embed/TLkA0RELQ1g',
+      badge: 'FREE', createdAt: new Date().toISOString()
+    },
+    {
+      id: 'sv_demo3', title: 'Tears of Steel', type: 'pelicula', year: '2012',
+      desc: 'SciFi de Blender con robots y drama futurista de acción real.',
+      img: '',
+      embed: '<iframe width="560" height="315" src="https://www.youtube.com/embed/R6MlUcmOul8" allowfullscreen></iframe>',
+      url: '', badge: 'SCI-FI', createdAt: new Date().toISOString()
+    }
+  ];
+  save(demo);
+}
+
+// ── INIT ──
+seedIfEmpty();
+applySettings();
+renderGrid();
+</script>
+</body>
+</html>
